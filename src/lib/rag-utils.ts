@@ -1,7 +1,10 @@
 import { DocumentChunk } from './types'
 import * as pdfjsLib from 'pdfjs-dist'
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+  'pdfjs-dist/build/pdf.worker.min.mjs',
+  import.meta.url
+).toString()
 
 export async function parsePDFFile(file: File, fileName: string, fileId: string): Promise<DocumentChunk[]> {
   const arrayBuffer = await file.arrayBuffer()

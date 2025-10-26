@@ -13,7 +13,7 @@ A versatile chatbot platform that enables intelligent conversations enhanced by 
 ## Essential Features
 
 ### Document Upload & Management
-- **Functionality**: Upload text files (txt, md, pdf-text) to build a knowledge base that the chatbot can reference
+- **Functionality**: Upload text files (txt, md, json, pdf) to build a knowledge base that the chatbot can reference
 - **Purpose**: Enable domain-specific conversations by providing contextual information
 - **Trigger**: User clicks upload button in sidebar or knowledge base panel
 - **Progression**: Click upload → Select files → Files parsed and chunked → Chunks stored in KV → Success confirmation → Documents appear in knowledge base list
@@ -27,11 +27,11 @@ A versatile chatbot platform that enables intelligent conversations enhanced by 
 - **Success criteria**: Responses reference uploaded documents when relevant, citations show which documents informed the answer
 
 ### Model Configuration
-- **Functionality**: Set custom OpenAI-compatible API endpoint and key, or use built-in Spark LLM
+- **Functionality**: Set custom OpenAI-compatible API endpoint and key, or use built-in LLM
 - **Purpose**: Give users flexibility to use their own API keys, local models (LM Studio, Ollama), or other providers
 - **Trigger**: User opens settings dialog
-- **Progression**: Click settings → Toggle between Spark LLM and Custom API → If custom, enter endpoint URL and API key → Save settings → Settings persisted → Model used for subsequent chats
-- **Success criteria**: Successfully switch between Spark and custom APIs, credentials saved securely, chat works with both options
+- **Progression**: Click settings → Toggle between built-in LLM and Custom API → If custom, enter endpoint URL and API key → Save settings → Settings persisted → Model used for subsequent chats
+- **Success criteria**: Successfully switch between built-in and custom APIs, credentials saved securely, chat works with both options
 
 ### Conversation Management
 - **Functionality**: Create multiple chat sessions, view history, clear conversations
@@ -50,7 +50,7 @@ A versatile chatbot platform that enables intelligent conversations enhanced by 
 ## Edge Case Handling
 
 - **Empty knowledge base**: Display helpful empty state with upload instructions, chat works without RAG
-- **Unsupported file types**: Show error message with list of supported formats (txt, md, json)
+- **Unsupported file types**: Show error message with list of supported formats (txt, md, json, pdf)
 - **API errors**: Graceful error messages, don't lose user's message, allow retry
 - **Large files**: Chunk processing to prevent browser hang, show progress indicator
 - **Invalid API credentials**: Clear error message guiding user to check settings

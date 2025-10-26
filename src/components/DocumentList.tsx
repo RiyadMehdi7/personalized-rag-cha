@@ -40,12 +40,12 @@ export function DocumentList({ documents, onUpload, onDelete }: DocumentListProp
           id="file-upload"
           type="file"
           multiple
-          accept=".txt,.md,.json"
+          accept=".txt,.md,.json,.pdf"
           onChange={handleFileInput}
           className="hidden"
         />
         <p className="text-xs text-muted-foreground mt-2">
-          Supports .txt, .md, .json
+          Supports .txt, .md, .json, .pdf
         </p>
       </div>
       

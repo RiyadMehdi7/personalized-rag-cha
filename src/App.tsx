@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Conversation, Document, DocumentChunk, ModelConfig, Message } from '@/lib/types'
-import { parseTextFile, simpleSearch, generateConversationTitle, callCustomAPI } from '@/lib/rag-utils'
+import { parseTextFile, parsePDFFile, simpleSearch, generateConversationTitle, callCustomAPI } from '@/lib/rag-utils'
 import { ChatMessages } from '@/components/ChatMessages'
 import { ChatInput } from '@/components/ChatInput'
 import { ConversationList } from '@/components/ConversationList'
@@ -19,7 +19,7 @@ function App() {
   const [conversations, setConversations] = useKV<Conversation[]>('conversations', [])
   const [documents, setDocuments] = useKV<Document[]>('documents', [])
   const [chunks, setChunks] = useKV<DocumentChunk[]>('chunks', [])
-  const [modelConfig, setModelConfig] = useKV<ModelConfig>('model-config', { mode: 'spark' })
+  const [modelConfig, setModelConfig] = useKV<ModelConfig>('model-config', { mode: 'default' })
   
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -55,16 +55,21 @@ function App() {
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
       
-      if (!file.name.match(/\.(txt|md|json)$/i)) {
+      if (!file.name.match(/\.(txt|md|json|pdf)$/i)) {
         toast.error(`Unsupported file type: ${file.name}`)
         continue
       }
       
       try {
-        const content = await file.text()
         const docId = `doc-${Date.now()}-${i}`
+        let docChunks: DocumentChunk[]
         
-        const docChunks = parseTextFile(content, file.name, docId)
+        if (file.name.toLowerCase().endsWith('.pdf')) {
+          docChunks = await parsePDFFile(file, file.name, docId)
+        } else {
+          const content = await file.text()
+          docChunks = parseTextFile(content, file.name, docId)
+        }
         
         const doc: Document = {
           id: docId,
@@ -294,7 +299,7 @@ function App() {
       <SettingsDialog
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
-        config={modelConfig || { mode: 'spark' }}
+        config={modelConfig || { mode: 'default' }}
         onSave={setModelConfig}
       />
     </div>

@@ -47,7 +47,7 @@ export function SettingsDialog({
         <DialogHeader>
           <DialogTitle>Model Settings</DialogTitle>
           <DialogDescription>
-            Configure your AI model source. Use Spark's built-in model or connect to a custom OpenAI-compatible API.
+            Configure your AI model source. Use the built-in model or connect to a custom OpenAI-compatible API.
           </DialogDescription>
         </DialogHeader>
         
@@ -65,7 +65,7 @@ export function SettingsDialog({
               id="mode-switch"
               checked={localConfig.mode === 'custom'}
               onCheckedChange={(checked) =>
-                setLocalConfig({ ...localConfig, mode: checked ? 'custom' : 'spark' })
+                setLocalConfig({ ...localConfig, mode: checked ? 'custom' : 'default' })
               }
             />
           </div>
@@ -107,10 +107,10 @@ export function SettingsDialog({
             </div>
           )}
           
-          {localConfig.mode === 'spark' && (
+          {localConfig.mode === 'default' && (
             <div className="p-4 rounded-md bg-muted animate-fade-in">
               <p className="text-sm text-muted-foreground">
-                Using Spark's built-in GPT-4 model. No additional configuration needed.
+                Using the built-in GPT-4 model. No additional configuration needed.
               </p>
             </div>
           )}

@@ -32,7 +32,7 @@ export interface Document {
 }
 
 export interface ModelConfig {
-  mode: 'spark' | 'custom'
+  mode: 'default' | 'custom'
   customEndpoint?: string
   customApiKey?: string
 }

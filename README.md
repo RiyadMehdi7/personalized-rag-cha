@@ -1,23 +1,29 @@
-# ✨ Welcome to Your Spark Template!
-You've just launched your brand-new Spark Template Codespace — everything’s fired up and ready for you to explore, build, and create with Spark!
+# ChatRAG - Intelligent Document Chat
 
-This template is your blank canvas. It comes with a minimal setup to help you get started quickly with Spark development.
+A versatile chatbot platform that enables intelligent conversations enhanced by document retrieval, allowing users to upload knowledge bases and configure their preferred AI model source.
 
-🚀 What's Inside?
-- A clean, minimal Spark environment
-- Pre-configured for local development
-- Ready to scale with your ideas
-  
-🧠 What Can You Do?
+## Features
 
-Right now, this is just a starting point — the perfect place to begin building and testing your Spark applications.
+- **Document Upload & Management**: Upload text files (txt, md, json, pdf) to build a knowledge base
+- **RAG-Enhanced Chat**: AI searches uploaded documents for relevant context when answering
+- **Model Configuration**: Use built-in LLM or connect to custom OpenAI-compatible APIs (OpenAI, Ollama, LM Studio)
+- **Conversation Management**: Create multiple chat sessions with independent histories
+- **Context Citations**: See which documents informed each AI response
 
-🧹 Just Exploring?
-No problem! If you were just checking things out and don’t need to keep this code:
+## Supported File Types
 
-- Simply delete your Spark.
-- Everything will be cleaned up — no traces left behind.
+- `.txt` - Plain text files
+- `.md` - Markdown documents
+- `.json` - JSON files
+- `.pdf` - PDF documents
 
-📄 License For Spark Template Resources 
+## Getting Started
 
-The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
+1. Upload documents to build your knowledge base
+2. Start a conversation and ask questions
+3. The AI will search your documents and provide informed answers
+4. Configure custom API endpoints in Settings if desired
+
+## License
+
+MIT License - Copyright GitHub, Inc.

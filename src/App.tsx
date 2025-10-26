@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator'
 import { List, Gear, ChatCircle, FileText } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
+import { motion, AnimatePresence } from 'framer-motion'
 
 function App() {
   const [conversations, setConversations] = useKV<Conversation[]>('conversations', [])
@@ -193,15 +194,35 @@ function App() {
   
   return (
     <div className="flex h-screen bg-background">
-      <Toaster />
+      <Toaster position="top-right" richColors closeButton />
       
-      <aside className="hidden md:flex w-80 border-r border-border flex-col bg-card">
+      <motion.aside 
+        className="hidden md:flex w-80 border-r border-border flex-col bg-card"
+        initial={{ x: -320, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+      >
         <div className="p-4 border-b border-border">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-semibold tracking-tight">ChatRAG</h1>
-            <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)}>
-              <Gear size={20} />
-            </Button>
+            <motion.h1 
+              className="text-xl font-semibold tracking-tight"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.3 }}
+            >
+              ChatRAG
+            </motion.h1>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.2 }}
+              whileHover={{ scale: 1.1, rotate: 90 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)}>
+                <Gear size={20} />
+              </Button>
+            </motion.div>
           </div>
         </div>
         
@@ -235,9 +256,14 @@ function App() {
             />
           </TabsContent>
         </Tabs>
-      </aside>
+      </motion.aside>
       
-      <main className="flex-1 flex flex-col min-w-0">
+      <motion.main 
+        className="flex-1 flex flex-col min-w-0"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+      >
         <header className="md:hidden border-b border-border bg-card p-4 flex items-center justify-between">
           <h1 className="text-lg font-semibold">ChatRAG</h1>
           <div className="flex items-center gap-2">
@@ -291,10 +317,10 @@ function App() {
           </div>
         </header>
         
-        <ChatMessages messages={currentConversation?.messages || []} />
+        <ChatMessages messages={currentConversation?.messages || []} isLoading={isLoading} />
         
         <ChatInput onSend={handleSendMessage} disabled={isLoading} />
-      </main>
+      </motion.main>
       
       <SettingsDialog
         open={settingsOpen}

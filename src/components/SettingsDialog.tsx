@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
+import { motion, AnimatePresence } from 'framer-motion'
 
 interface SettingsDialogProps {
   open: boolean
@@ -70,50 +71,64 @@ export function SettingsDialog({
             />
           </div>
           
-          {localConfig.mode === 'custom' && (
-            <div className="space-y-4 animate-fade-in">
-              <div className="space-y-2">
-                <Label htmlFor="endpoint">API Endpoint</Label>
-                <Input
-                  id="endpoint"
-                  placeholder="https://api.openai.com/v1/chat/completions"
-                  value={localConfig.customEndpoint || ''}
-                  onChange={(e) =>
-                    setLocalConfig({ ...localConfig, customEndpoint: e.target.value })
-                  }
-                  className="font-mono text-sm"
-                />
-                <p className="text-xs text-muted-foreground">
-                  For Ollama: http://localhost:11434/v1/chat/completions
+          <AnimatePresence mode="wait">
+            {localConfig.mode === 'custom' && (
+              <motion.div 
+                className="space-y-4"
+                initial={{ opacity: 0, height: 0, y: -10 }}
+                animate={{ opacity: 1, height: 'auto', y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+              >
+                <div className="space-y-2">
+                  <Label htmlFor="endpoint">API Endpoint</Label>
+                  <Input
+                    id="endpoint"
+                    placeholder="https://api.openai.com/v1/chat/completions"
+                    value={localConfig.customEndpoint || ''}
+                    onChange={(e) =>
+                      setLocalConfig({ ...localConfig, customEndpoint: e.target.value })
+                    }
+                    className="font-mono text-sm"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    For Ollama: http://localhost:11434/v1/chat/completions
+                  </p>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="api-key">API Key</Label>
+                  <Input
+                    id="api-key"
+                    type="password"
+                    placeholder="sk-..."
+                    value={localConfig.customApiKey || ''}
+                    onChange={(e) =>
+                      setLocalConfig({ ...localConfig, customApiKey: e.target.value })
+                    }
+                    className="font-mono text-sm"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    For local models, you can use any string (e.g., "local")
+                  </p>
+                </div>
+              </motion.div>
+            )}
+            
+            {localConfig.mode === 'default' && (
+              <motion.div 
+                className="p-4 rounded-md bg-muted"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+              >
+                <p className="text-sm text-muted-foreground">
+                  Using the built-in GPT-4 model. No additional configuration needed.
                 </p>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="api-key">API Key</Label>
-                <Input
-                  id="api-key"
-                  type="password"
-                  placeholder="sk-..."
-                  value={localConfig.customApiKey || ''}
-                  onChange={(e) =>
-                    setLocalConfig({ ...localConfig, customApiKey: e.target.value })
-                  }
-                  className="font-mono text-sm"
-                />
-                <p className="text-xs text-muted-foreground">
-                  For local models, you can use any string (e.g., "local")
-                </p>
-              </div>
-            </div>
-          )}
-          
-          {localConfig.mode === 'default' && (
-            <div className="p-4 rounded-md bg-muted animate-fade-in">
-              <p className="text-sm text-muted-foreground">
-                Using the built-in GPT-4 model. No additional configuration needed.
-              </p>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
         
         <DialogFooter>

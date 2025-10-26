@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { PaperPlaneRight } from '@phosphor-icons/react'
+import { motion } from 'framer-motion'
 
 interface ChatInputProps {
   onSend: (message: string) => void
@@ -27,7 +28,12 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   
   return (
     <div className="border-t border-border bg-background p-4">
-      <div className="flex gap-2 max-w-4xl mx-auto">
+      <motion.div 
+        className="flex gap-2 max-w-4xl mx-auto"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+      >
         <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -37,15 +43,25 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           className="resize-none min-h-[60px] max-h-[200px]"
           rows={2}
         />
-        <Button
-          onClick={handleSend}
-          disabled={!input.trim() || disabled}
-          size="icon"
-          className="h-[60px] w-[60px] shrink-0"
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
         >
-          <PaperPlaneRight size={20} weight="fill" />
-        </Button>
-      </div>
+          <Button
+            onClick={handleSend}
+            disabled={!input.trim() || disabled}
+            size="icon"
+            className="h-[60px] w-[60px] shrink-0"
+          >
+            <motion.div
+              animate={disabled ? { rotate: 360 } : {}}
+              transition={{ duration: 1, repeat: disabled ? Infinity : 0, ease: "linear" }}
+            >
+              <PaperPlaneRight size={20} weight="fill" />
+            </motion.div>
+          </Button>
+        </motion.div>
+      </motion.div>
     </div>
   )
 }

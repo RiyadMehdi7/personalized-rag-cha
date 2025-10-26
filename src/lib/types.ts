@@ -12,6 +12,7 @@ export interface Conversation {
   messages: Message[]
   createdAt: number
   updatedAt: number
+  localDocuments?: string[]
 }
 
 export interface DocumentChunk {
@@ -20,6 +21,8 @@ export interface DocumentChunk {
   documentName: string
   content: string
   chunkIndex: number
+  isLocal?: boolean
+  conversationId?: string
 }
 
 export interface Document {
@@ -29,6 +32,8 @@ export interface Document {
   size: number
   uploadedAt: number
   chunkCount: number
+  isLocal?: boolean
+  conversationId?: string
 }
 
 export interface ModelConfig {

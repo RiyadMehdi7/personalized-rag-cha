@@ -1,30 +1,44 @@
 import { DocumentChunk } from './types'
 import * as pdfjsLib from 'pdfjs-dist'
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url
-).toString()
+pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`
 
-export async function parsePDFFile(file: File, fileName: string, fileId: string): Promise<DocumentChunk[]> {
-  const arrayBuffer = await file.arrayBuffer()
-  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
-  
-  let fullText = ''
-  
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i)
-    const textContent = await page.getTextContent()
-    const pageText = textContent.items
-      .map((item: any) => item.str)
-      .join(' ')
-    fullText += pageText + '\n\n'
+export async function parsePDFFile(
+  file: File, 
+  fileName: string, 
+  fileId: string, 
+  isLocal: boolean = false, 
+  conversationId?: string
+): Promise<DocumentChunk[]> {
+  try {
+    const arrayBuffer = await file.arrayBuffer()
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
+    
+    let fullText = ''
+    
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i)
+      const textContent = await page.getTextContent()
+      const pageText = textContent.items
+        .map((item: any) => item.str)
+        .join(' ')
+      fullText += pageText + '\n\n'
+    }
+    
+    return parseTextFile(fullText, fileName, fileId, isLocal, conversationId)
+  } catch (error) {
+    console.error('PDF parsing error:', error)
+    throw new Error(`Failed to parse PDF: ${error instanceof Error ? error.message : 'Unknown error'}`)
   }
-  
-  return parseTextFile(fullText, fileName, fileId)
 }
 
-export function parseTextFile(content: string, fileName: string, fileId: string): DocumentChunk[] {
+export function parseTextFile(
+  content: string, 
+  fileName: string, 
+  fileId: string,
+  isLocal: boolean = false,
+  conversationId?: string
+): DocumentChunk[] {
   const chunkSize = 500
   const overlap = 50
   const chunks: DocumentChunk[] = []
@@ -41,7 +55,9 @@ export function parseTextFile(content: string, fileName: string, fileId: string)
         documentId: fileId,
         documentName: fileName,
         content: currentChunk.trim(),
-        chunkIndex
+        chunkIndex,
+        isLocal,
+        conversationId
       })
       
       const words = currentChunk.split(' ')
@@ -59,7 +75,9 @@ export function parseTextFile(content: string, fileName: string, fileId: string)
       documentId: fileId,
       documentName: fileName,
       content: currentChunk.trim(),
-      chunkIndex
+      chunkIndex,
+      isLocal,
+      conversationId
     })
   }
   

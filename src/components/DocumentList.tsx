@@ -33,7 +33,7 @@ export function DocumentList({ documents, onUpload, onDelete }: DocumentListProp
           <Button className="w-full" size="sm" asChild>
             <span>
               <Upload size={16} weight="bold" />
-              Upload Files
+              Upload to Global
             </span>
           </Button>
         </label>
@@ -46,7 +46,7 @@ export function DocumentList({ documents, onUpload, onDelete }: DocumentListProp
           className="hidden"
         />
         <p className="text-xs text-muted-foreground mt-2">
-          Supports .txt, .md, .json, .pdf
+          Global docs available to all chats
         </p>
       </div>
       

@@ -6,6 +6,7 @@ import { ChatMessages } from '@/components/ChatMessages'
 import { ChatInput } from '@/components/ChatInput'
 import { ConversationList } from '@/components/ConversationList'
 import { DocumentList } from '@/components/DocumentList'
+import { LocalDocumentList } from '@/components/LocalDocumentList'
 import { SettingsDialog } from '@/components/SettingsDialog'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -28,6 +29,9 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   
   const currentConversation = conversations?.find(c => c.id === currentConversationId)
+  const localDocuments = (documents || []).filter(d => 
+    d.isLocal && d.conversationId === currentConversationId
+  )
   
   const handleNewConversation = () => {
     const newConv: Conversation = {
@@ -49,7 +53,7 @@ function App() {
     }
   }
   
-  const handleUploadFiles = async (files: FileList) => {
+  const handleUploadFiles = async (files: FileList, isLocal: boolean = false) => {
     const newDocs: Document[] = []
     const newChunks: DocumentChunk[] = []
     
@@ -66,10 +70,10 @@ function App() {
         let docChunks: DocumentChunk[]
         
         if (file.name.toLowerCase().endsWith('.pdf')) {
-          docChunks = await parsePDFFile(file, file.name, docId)
+          docChunks = await parsePDFFile(file, file.name, docId, isLocal, currentConversationId || undefined)
         } else {
           const content = await file.text()
-          docChunks = parseTextFile(content, file.name, docId)
+          docChunks = parseTextFile(content, file.name, docId, isLocal, currentConversationId || undefined)
         }
         
         const doc: Document = {
@@ -78,13 +82,15 @@ function App() {
           type: file.name.split('.').pop()?.toUpperCase() || 'TXT',
           size: file.size,
           uploadedAt: Date.now(),
-          chunkCount: docChunks.length
+          chunkCount: docChunks.length,
+          isLocal,
+          conversationId: isLocal ? currentConversationId || undefined : undefined
         }
         
         newDocs.push(doc)
         newChunks.push(...docChunks)
       } catch (error) {
-        toast.error(`Failed to process ${file.name}`)
+        toast.error(`Failed to process ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`)
         console.error(error)
       }
     }
@@ -92,13 +98,43 @@ function App() {
     if (newDocs.length > 0) {
       setDocuments(prev => [...(prev || []), ...newDocs])
       setChunks(prev => [...(prev || []), ...newChunks])
-      toast.success(`Uploaded ${newDocs.length} document(s)`)
+      
+      if (isLocal && currentConversationId) {
+        setConversations(prev =>
+          (prev || []).map(c =>
+            c.id === currentConversationId
+              ? {
+                  ...c,
+                  localDocuments: [...(c.localDocuments || []), ...newDocs.map(d => d.id)]
+                }
+              : c
+          )
+        )
+      }
+      
+      toast.success(`${isLocal ? 'Attached' : 'Uploaded'} ${newDocs.length} document(s)`)
     }
   }
   
   const handleDeleteDocument = (id: string) => {
+    const doc = documents?.find(d => d.id === id)
+    
     setDocuments(prev => (prev || []).filter(d => d.id !== id))
     setChunks(prev => (prev || []).filter(c => c.documentId !== id))
+    
+    if (doc?.isLocal && doc?.conversationId) {
+      setConversations(prev =>
+        (prev || []).map(c =>
+          c.id === doc.conversationId
+            ? {
+                ...c,
+                localDocuments: (c.localDocuments || []).filter(docId => docId !== id)
+              }
+            : c
+        )
+      )
+    }
+    
     toast.success('Document deleted')
   }
   
@@ -132,22 +168,50 @@ function App() {
     setIsLoading(true)
     
     try {
-      const relevantChunks = simpleSearch(content, chunks || [], 3)
+      const currentConv = conversations?.find(c => c.id === currentConversationId)
+      const localDocIds = currentConv?.localDocuments || []
+      
+      const localChunks = (chunks || []).filter(c => 
+        c.isLocal && c.conversationId === currentConversationId
+      )
+      const globalChunks = (chunks || []).filter(c => !c.isLocal)
+      
+      const localRelevant = simpleSearch(content, localChunks, 2)
+      const globalRelevant = simpleSearch(content, globalChunks, 2)
+      
+      const relevantChunks = [...localRelevant, ...globalRelevant].slice(0, 4)
       
       let contextText = ''
       const citations: string[] = []
       
       if (relevantChunks.length > 0) {
-        contextText = '\n\nRelevant information from uploaded documents:\n\n'
+        const localContext: string[] = []
+        const globalContext: string[] = []
+        
         relevantChunks.forEach((chunk, idx) => {
-          contextText += `[${idx + 1}] From "${chunk.documentName}":\n${chunk.content}\n\n`
+          const contextItem = `[${idx + 1}] From "${chunk.documentName}":\n${chunk.content}`
+          
+          if (chunk.isLocal) {
+            localContext.push(contextItem)
+          } else {
+            globalContext.push(contextItem)
+          }
+          
           if (!citations.includes(chunk.documentName)) {
             citations.push(chunk.documentName)
           }
         })
+        
+        if (localContext.length > 0) {
+          contextText += '\n\nRelevant information from chat documents:\n\n' + localContext.join('\n\n')
+        }
+        
+        if (globalContext.length > 0) {
+          contextText += '\n\nRelevant information from global knowledge base:\n\n' + globalContext.join('\n\n')
+        }
       }
       
-      const systemPrompt = `You are a helpful AI assistant. When relevant information from documents is provided, use it to give more accurate and informed answers. Acknowledge when you're using information from the provided documents.${contextText}`
+      const systemPrompt = `You are a helpful AI assistant. When relevant information from documents is provided, use it to give more accurate and informed answers. Acknowledge when you're using information from the provided documents. Prioritize information from chat-specific documents over global documents when both are available.${contextText}`
       
       let assistantContent: string
       
@@ -250,8 +314,8 @@ function App() {
           
           <TabsContent value="documents" className="flex-1 m-0 min-h-0">
             <DocumentList
-              documents={documents || []}
-              onUpload={handleUploadFiles}
+              documents={(documents || []).filter(d => !d.isLocal)}
+              onUpload={(files) => handleUploadFiles(files, false)}
               onDelete={handleDeleteDocument}
             />
           </TabsContent>
@@ -306,8 +370,8 @@ function App() {
                   
                   <TabsContent value="documents" className="flex-1 m-0 min-h-0">
                     <DocumentList
-                      documents={documents || []}
-                      onUpload={handleUploadFiles}
+                      documents={(documents || []).filter(d => !d.isLocal)}
+                      onUpload={(files) => handleUploadFiles(files, false)}
                       onDelete={handleDeleteDocument}
                     />
                   </TabsContent>
@@ -318,6 +382,14 @@ function App() {
         </header>
         
         <ChatMessages messages={currentConversation?.messages || []} isLoading={isLoading} />
+        
+        {currentConversationId && (
+          <LocalDocumentList
+            documents={localDocuments}
+            onUpload={(files) => handleUploadFiles(files, true)}
+            onDelete={handleDeleteDocument}
+          />
+        )}
         
         <ChatInput onSend={handleSendMessage} disabled={isLoading} />
       </motion.main>

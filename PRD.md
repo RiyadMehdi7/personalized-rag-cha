@@ -13,18 +13,18 @@ A versatile chatbot platform that enables intelligent conversations enhanced by 
 ## Essential Features
 
 ### Document Upload & Management
-- **Functionality**: Upload text files (txt, md, json, pdf) to build a knowledge base that the chatbot can reference
-- **Purpose**: Enable domain-specific conversations by providing contextual information
-- **Trigger**: User clicks upload button in sidebar or knowledge base panel
-- **Progression**: Click upload → Select files → Files parsed and chunked → Chunks stored in KV → Success confirmation → Documents appear in knowledge base list
-- **Success criteria**: Files successfully uploaded, parsed into searchable chunks, displayed in management UI, and can be deleted
+- **Functionality**: Upload text files (txt, md, json, pdf) to either a global knowledge base (available to all chats) or local to a specific chat conversation
+- **Purpose**: Enable domain-specific conversations by providing contextual information at both global and chat-specific levels
+- **Trigger**: User clicks upload in sidebar for global documents, or attach button in chat for local documents
+- **Progression**: Click upload/attach → Select files → Files parsed and chunked → Chunks stored in KV with global/local flag → Success confirmation → Documents appear in respective lists
+- **Success criteria**: Files successfully uploaded to correct scope (global or local), parsed into searchable chunks, displayed in management UI, and can be deleted
 
-### RAG-Enhanced Chat
-- **Functionality**: When user sends message, system searches uploaded documents for relevant context and includes it in AI prompt
-- **Purpose**: Ground AI responses in user's specific knowledge base rather than general training data
+### Dual-Scope RAG System
+- **Functionality**: When user sends message, system searches both chat-local documents (priority) and global documents for relevant context
+- **Purpose**: Provide layered knowledge retrieval where chat-specific docs take precedence over global knowledge base
 - **Trigger**: User submits message in chat input
-- **Progression**: Type message → Submit → System searches document chunks → Relevant chunks added to context → AI generates response → Response displayed with source citations
-- **Success criteria**: Responses reference uploaded documents when relevant, citations show which documents informed the answer
+- **Progression**: Type message → Submit → System searches local chunks first, then global chunks → Top results from each combined → Relevant chunks added to context with source labels → AI generates response → Response displayed with citations
+- **Success criteria**: Responses prioritize local documents over global, citations clearly indicate document source, users can see which documents (local vs global) informed each answer
 
 ### Model Configuration
 - **Functionality**: Set custom OpenAI-compatible API endpoint and key, or use built-in LLM
@@ -50,12 +50,16 @@ A versatile chatbot platform that enables intelligent conversations enhanced by 
 ## Edge Case Handling
 
 - **Empty knowledge base**: Display helpful empty state with upload instructions, chat works without RAG
+- **No local documents**: Chat uses only global documents if available, clear UI indication
 - **Unsupported file types**: Show error message with list of supported formats (txt, md, json, pdf)
+- **PDF parsing failures**: Graceful error handling with specific error message about PDF structure
 - **API errors**: Graceful error messages, don't lose user's message, allow retry
 - **Large files**: Chunk processing to prevent browser hang, show progress indicator
 - **Invalid API credentials**: Clear error message guiding user to check settings
 - **No internet connection**: Inform user, queue messages if using remote API
 - **Duplicate file names**: Allow uploads, append timestamp or identifier to prevent overwrite
+- **Deleting documents in use**: Remove from knowledge base, don't affect existing conversations
+- **Switching conversations**: Preserve local document attachments per conversation
 
 ## Design Direction
 
